@@ -24,9 +24,21 @@ still_wanted() {
     if [ "$want" = Hybrid ]; then on_ac; else ! on_ac; fi
 }
 
+# The power state changed, so the last notification is out of date
+id_file=${XDG_RUNTIME_DIR:-/tmp}/gpu-mode.notification
+if [ -s "$id_file" ]; then
+    qdbus6 org.freedesktop.Notifications /org/freedesktop/Notifications \
+        CloseNotification "$(cat "$id_file")" >/dev/null 2>&1
+    rm -f "$id_file"
+fi
+
 still_wanted || exit 0
-action=$(notify-send -a GPU -i video-display -t 0 \
+# notify-send prints the ID right away, then the action once it's clicked
+exec {notify}< <(notify-send -a GPU -i video-display -t 0 -p \
     -A logout="Log out now" "NVIDIA GPU" "$msg")
+read -r id <&"$notify"
+echo "$id" > "$id_file"
+read -r action <&"$notify"
 # The charger may have been plugged/unplugged while the notification was up
 [ "$action" = logout ] && still_wanted || exit 0
 supergfxctl -m "$want" && qdbus6 org.kde.Shutdown /Shutdown logout
