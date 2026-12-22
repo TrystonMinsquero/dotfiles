@@ -19,7 +19,7 @@ config.cell_width = 0.9
 
 local opacity = 0.75 -- Value is also used for toggling
 local opacity_inc = 0.05 -- increment
-config.window_background_opacity = opacity
+config.window_background_opacity = 1
 config.prefer_egl = true
 config.font_size = 16.0
 config.audible_bell = "Disabled"
